@@ -1,13 +1,106 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package br.com.libraryplus.service;
 
-/**
- *
- * @author joaovitor
- */
+import br.com.libraryplus.dao.LivroDAO;
+import br.com.libraryplus.exception.RegraNegocioException;
+import br.com.libraryplus.model.Livro;
+import java.util.List;
+
 public class LivroService {
-    
+
+    private final LivroDAO livroDAO;
+
+    public LivroService() {
+        this.livroDAO = new LivroDAO();
+    }
+
+    public void salvar(Livro livro) {
+
+        validarLivro(livro);
+
+        livroDAO.salvar(livro);
+    }
+
+    public List<Livro> listarTodos() {
+
+        return livroDAO.listarTodos();
+    }
+
+    public Livro buscarPorId(int id) {
+
+        if (id <= 0) {
+            throw new RegraNegocioException(
+                    "O ID do livro deve ser maior que zero."
+            );
+        }
+
+        Livro livro = livroDAO.buscarPorId(id);
+
+        if (livro == null) {
+            throw new RegraNegocioException(
+                    "Livro não encontrado."
+            );
+        }
+
+        return livro;
+    }
+
+    public void atualizar(Livro livro) {
+
+        validarLivro(livro);
+
+        if (livro.getId() <= 0) {
+            throw new RegraNegocioException(
+                    "O ID do livro é inválido."
+            );
+        }
+
+        buscarPorId(livro.getId());
+
+        livroDAO.atualizar(livro);
+    }
+
+    public void excluir(int id) {
+
+        buscarPorId(id);
+
+        livroDAO.excluir(id);
+    }
+
+    // Validar dados do livro
+    private void validarLivro(Livro livro) {
+
+        if (livro == null) {
+            throw new RegraNegocioException(
+                    "O livro não pode ser nulo."
+            );
+        }
+
+        if (livro.getTitulo() == null
+                || livro.getTitulo().isBlank()) {
+            throw new RegraNegocioException(
+                    "O título do livro é obrigatório."
+            );
+        }
+
+        if (livro.getAutor() == null
+                || livro.getAutor().isBlank()) {
+            throw new RegraNegocioException(
+                    "O autor do livro é obrigatório."
+            );
+        }
+
+        if (livro.getEditora() == null
+                || livro.getEditora().isBlank()) {
+            throw new RegraNegocioException(
+                    "A editora do livro é obrigatória."
+            );
+        }
+
+        if (livro.getQuantidade() < 0) {
+            throw new RegraNegocioException(
+                    "A quantidade não pode ser negativa."
+            );
+        }
+    }
 }
