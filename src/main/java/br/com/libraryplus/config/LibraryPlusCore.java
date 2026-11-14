@@ -1,13 +1,20 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package br.com.libraryplus.config;
 
-/**
- *
- * @author joaovitor
- */
+import java.sql.Connection;
+import java.sql.SQLException;
+
 public class LibraryPlusCore {
-    
+
+    public static void main(String[] args) {
+
+        try (Connection conexao = DatabaseConfig.getConnection()) {
+
+            System.out.println("Conexão estabelecida com sucesso!");
+
+        } catch (SQLException e) {
+
+            System.out.println("Erro ao conectar com o banco.");
+            e.printStackTrace();
+        }
+    }
 }
