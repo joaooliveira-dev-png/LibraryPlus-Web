@@ -1,29 +1,29 @@
 
 package br.com.libraryplus.service;
 
-import br.com.libraryplus.dao.UsuarioDAO;
 import br.com.libraryplus.exception.RegraNegocioException;
 import br.com.libraryplus.model.Usuario;
+import br.com.libraryplus.repository.UsuarioRepository;
 import java.util.List;
 
 public class UsuarioService {
 
-    private final UsuarioDAO usuarioDAO;
+    private final UsuarioRepository usuarioRepository;
 
-    public UsuarioService() {
-        this.usuarioDAO = new UsuarioDAO();
+    public UsuarioService(UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
     }
 
     public void salvar(Usuario usuario) {
 
         validarUsuario(usuario);
 
-        usuarioDAO.salvar(usuario);
+        usuarioRepository.salvar(usuario);
     }
 
     public List<Usuario> listarTodos() {
 
-        return usuarioDAO.listarTodos();
+        return usuarioRepository.listarTodos();
     }
 
     public Usuario buscarPorId(int id) {
@@ -34,7 +34,7 @@ public class UsuarioService {
             );
         }
 
-        Usuario usuario = usuarioDAO.buscarPorId(id);
+        Usuario usuario = usuarioRepository.buscarPorId(id);
 
         if (usuario == null) {
             throw new RegraNegocioException(
@@ -57,14 +57,14 @@ public class UsuarioService {
 
         buscarPorId(usuario.getId());
 
-        usuarioDAO.atualizar(usuario);
+        usuarioRepository.atualizar(usuario);
     }
 
     public void excluir(int id) {
 
         buscarPorId(id);
 
-        usuarioDAO.excluir(id);
+        usuarioRepository.excluir(id);
     }
 
     private void validarUsuario(Usuario usuario) {

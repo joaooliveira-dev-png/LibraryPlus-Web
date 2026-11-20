@@ -4,13 +4,14 @@ package br.com.libraryplus.service;
 import br.com.libraryplus.dao.UsuarioDAO;
 import br.com.libraryplus.exception.RegraNegocioException;
 import br.com.libraryplus.model.Usuario;
+import br.com.libraryplus.repository.UsuarioRepository;
 
 public class AutenticacaoService {
 
-    private final UsuarioDAO usuarioDAO;
+     private final UsuarioRepository usuarioRepository;
 
-    public AutenticacaoService() {
-        this.usuarioDAO = new UsuarioDAO();
+    public AutenticacaoService(UsuarioRepository usuarioRepository) {
+        this.usuarioRepository = usuarioRepository;
     }
 
     // Autenticar usuário
@@ -29,7 +30,7 @@ public class AutenticacaoService {
         }
 
         Usuario usuarioAutenticado =
-                usuarioDAO.autenticar(usuario, senha);
+                usuarioRepository.autenticar(usuario, senha);
 
         if (usuarioAutenticado == null) {
             throw new RegraNegocioException(

@@ -1,29 +1,29 @@
 
 package br.com.libraryplus.service;
 
-import br.com.libraryplus.dao.LivroDAO;
+import br.com.libraryplus.repository.LivroRepository;
 import br.com.libraryplus.exception.RegraNegocioException;
 import br.com.libraryplus.model.Livro;
 import java.util.List;
 
 public class LivroService {
 
-    private final LivroDAO livroDAO;
+    private final LivroRepository livroRepository;
 
-    public LivroService() {
-        this.livroDAO = new LivroDAO();
+    public LivroService(LivroRepository livroRepository) {
+        this.livroRepository = livroRepository;
     }
 
     public void salvar(Livro livro) {
 
         validarLivro(livro);
 
-        livroDAO.salvar(livro);
+        livroRepository.salvar(livro);
     }
 
     public List<Livro> listarTodos() {
 
-        return livroDAO.listarTodos();
+        return livroRepository.listarTodos();
     }
 
     public Livro buscarPorId(int id) {
@@ -34,7 +34,7 @@ public class LivroService {
             );
         }
 
-        Livro livro = livroDAO.buscarPorId(id);
+        Livro livro = livroRepository.buscarPorId(id);
 
         if (livro == null) {
             throw new RegraNegocioException(
@@ -57,14 +57,14 @@ public class LivroService {
 
         buscarPorId(livro.getId());
 
-        livroDAO.atualizar(livro);
+        livroRepository.atualizar(livro);
     }
 
     public void excluir(int id) {
 
         buscarPorId(id);
 
-        livroDAO.excluir(id);
+        livroRepository.excluir(id);
     }
 
     // Validar dados do livro

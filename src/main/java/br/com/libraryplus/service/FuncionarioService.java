@@ -1,20 +1,21 @@
 
 package br.com.libraryplus.service;
 
-import br.com.libraryplus.dao.FuncionarioDAO;
-import br.com.libraryplus.dao.UsuarioDAO;
 import br.com.libraryplus.exception.RegraNegocioException;
 import br.com.libraryplus.model.Funcionario;
+import br.com.libraryplus.repository.FuncionarioRepository;
+import br.com.libraryplus.repository.UsuarioRepository;
 import java.util.List;
 
 public class FuncionarioService {
 
-    private final FuncionarioDAO funcionarioDAO;
-    private final UsuarioDAO usuarioDAO;
+    private final FuncionarioRepository funcionarioRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public FuncionarioService() {
-        this.funcionarioDAO = new FuncionarioDAO();
-        this.usuarioDAO = new UsuarioDAO();
+    public FuncionarioService(FuncionarioRepository funcionarioRepository,
+                          UsuarioRepository usuarioRepository) {
+        this.funcionarioRepository = funcionarioRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     // Cadastrar funcionário
@@ -22,13 +23,13 @@ public class FuncionarioService {
 
         validarFuncionario(funcionario);
 
-        funcionarioDAO.salvar(funcionario);
+        funcionarioRepository.salvar(funcionario);
     }
 
     // Listar todos os funcionários
     public List<Funcionario> listarTodos() {
 
-        return funcionarioDAO.listarTodos();
+        return funcionarioRepository.listarTodos();
     }
 
     // Buscar funcionário por ID
@@ -40,7 +41,7 @@ public class FuncionarioService {
             );
         }
 
-        Funcionario funcionario = funcionarioDAO.buscarPorId(id);
+        Funcionario funcionario = funcionarioRepository.buscarPorId(id);
 
         if (funcionario == null) {
             throw new RegraNegocioException(
@@ -60,7 +61,7 @@ public class FuncionarioService {
             );
         }
 
-        return funcionarioDAO.buscarPorUsuarioId(idUsuario);
+        return funcionarioRepository.buscarPorUsuarioId(idUsuario);
     }
 
     // Atualizar funcionário
@@ -76,7 +77,7 @@ public class FuncionarioService {
 
         buscarPorId(funcionario.getId());
 
-        funcionarioDAO.atualizar(funcionario);
+        funcionarioRepository.atualizar(funcionario);
     }
 
     // Excluir funcionário
@@ -84,7 +85,7 @@ public class FuncionarioService {
 
         buscarPorId(id);
 
-        funcionarioDAO.excluir(id);
+        funcionarioRepository.excluir(id);
     }
 
     // Validar dados do funcionário
@@ -117,7 +118,7 @@ public class FuncionarioService {
             );
         }
 
-        if (usuarioDAO.buscarPorId(
+        if (usuarioRepository.buscarPorId(
                 funcionario.getUsuario().getId()) == null) {
             throw new RegraNegocioException(
                     "O usuário associado ao funcionário não existe."

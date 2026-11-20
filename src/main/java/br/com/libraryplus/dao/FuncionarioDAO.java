@@ -4,6 +4,7 @@ import br.com.libraryplus.config.DatabaseConfig;
 import br.com.libraryplus.exception.PersistenciaException;
 import br.com.libraryplus.model.Funcionario;
 import br.com.libraryplus.model.Usuario;
+import br.com.libraryplus.repository.FuncionarioRepository;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -13,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class FuncionarioDAO {
+public class FuncionarioDAO implements FuncionarioRepository {
 
     public void salvar(Funcionario funcionario) {
 

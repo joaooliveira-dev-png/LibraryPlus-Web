@@ -1,27 +1,32 @@
 
 package br.com.libraryplus.service;
 
-import br.com.libraryplus.dao.EmprestimoDAO;
-import br.com.libraryplus.dao.FuncionarioDAO;
-import br.com.libraryplus.dao.LivroDAO;
-import br.com.libraryplus.dao.UsuarioDAO;
 import br.com.libraryplus.exception.RegraNegocioException;
 import br.com.libraryplus.model.Emprestimo;
+import br.com.libraryplus.repository.LivroRepository;
+import br.com.libraryplus.repository.EmprestimoRepository;
+import br.com.libraryplus.repository.FuncionarioRepository;
+import br.com.libraryplus.repository.UsuarioRepository;
 import java.time.LocalDate;
 import java.util.List;
 
 public class EmprestimoService {
 
-    private final EmprestimoDAO emprestimoDAO;
-    private final LivroDAO livroDAO;
-    private final UsuarioDAO usuarioDAO;
-    private final FuncionarioDAO funcionarioDAO;
+    private final EmprestimoRepository emprestimoRepository;
+    private final LivroRepository livroRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final FuncionarioRepository funcionarioRepository;
 
-    public EmprestimoService() {
-        this.emprestimoDAO = new EmprestimoDAO();
-        this.livroDAO = new LivroDAO();
-        this.usuarioDAO = new UsuarioDAO();
-        this.funcionarioDAO = new FuncionarioDAO();
+    public EmprestimoService(
+        EmprestimoRepository emprestimoRepository,
+        LivroRepository livroRepository,
+        UsuarioRepository usuarioRepository,
+        FuncionarioRepository funcionarioRepository) {
+
+        this.emprestimoRepository = emprestimoRepository;
+        this.livroRepository = livroRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.funcionarioRepository = funcionarioRepository;
     }
 
     // Registrar empréstimo
@@ -29,13 +34,13 @@ public class EmprestimoService {
 
         validarEmprestimo(emprestimo);
 
-        emprestimoDAO.salvar(emprestimo);
+        emprestimoRepository.salvar(emprestimo);
     }
 
     // Listar todos os empréstimos
     public List<Emprestimo> listarTodos() {
 
-        return emprestimoDAO.listarTodos();
+        return emprestimoRepository.listarTodos();
     }
 
     // Buscar empréstimo por ID
@@ -47,7 +52,7 @@ public class EmprestimoService {
             );
         }
 
-        Emprestimo emprestimo = emprestimoDAO.buscarPorId(id);
+        Emprestimo emprestimo = emprestimoRepository.buscarPorId(id);
 
         if (emprestimo == null) {
             throw new RegraNegocioException(
@@ -74,7 +79,7 @@ public class EmprestimoService {
             );
         }
 
-        return emprestimoDAO.buscarPorPeriodo(
+        return emprestimoRepository.buscarPorPeriodo(
                 dataInicial, dataFinal
         );
     }
@@ -92,7 +97,7 @@ public class EmprestimoService {
 
         buscarPorId(emprestimo.getId());
 
-        emprestimoDAO.atualizar(emprestimo);
+        emprestimoRepository.atualizar(emprestimo);
     }
 
     // Excluir empréstimo
@@ -100,7 +105,7 @@ public class EmprestimoService {
 
         buscarPorId(id);
 
-        emprestimoDAO.excluir(id);
+        emprestimoRepository.excluir(id);
     }
 
     // Validar dados do empréstimo
@@ -134,7 +139,7 @@ public class EmprestimoService {
         }
 
         if (emprestimo.getIdUsuario() <= 0
-                || usuarioDAO.buscarPorId(
+                || usuarioRepository.buscarPorId(
                         emprestimo.getIdUsuario()) == null) {
             throw new RegraNegocioException(
                     "O usuário informado não existe."
@@ -142,7 +147,7 @@ public class EmprestimoService {
         }
 
         if (emprestimo.getIdLivro() <= 0
-                || livroDAO.buscarPorId(
+                || livroRepository.buscarPorId(
                         emprestimo.getIdLivro()) == null) {
             throw new RegraNegocioException(
                     "O livro informado não existe."
@@ -150,7 +155,7 @@ public class EmprestimoService {
         }
 
         if (emprestimo.getIdFuncionario() <= 0
-                || funcionarioDAO.buscarPorId(
+                || funcionarioRepository.buscarPorId(
                         emprestimo.getIdFuncionario()) == null) {
             throw new RegraNegocioException(
                     "O funcionário informado não existe."
