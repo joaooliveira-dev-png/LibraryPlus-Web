@@ -18,4 +18,8 @@ public interface EmprestimoRepository {
     void atualizar(Emprestimo emprestimo);
 
     void excluir(int id);
+    
+    void salvarComEstoque(Emprestimo emprestimo);
+
+    void devolverComEstoque(int idEmprestimo, LocalDate dataDevolucao);
 }

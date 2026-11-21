@@ -3,6 +3,7 @@ package br.com.libraryplus.service;
 
 import br.com.libraryplus.exception.RegraNegocioException;
 import br.com.libraryplus.model.Emprestimo;
+import br.com.libraryplus.model.Livro;
 import br.com.libraryplus.repository.LivroRepository;
 import br.com.libraryplus.repository.EmprestimoRepository;
 import br.com.libraryplus.repository.FuncionarioRepository;
@@ -34,7 +35,13 @@ public class EmprestimoService {
 
         validarEmprestimo(emprestimo);
 
-        emprestimoRepository.salvar(emprestimo);
+        if (emprestimo.getDataDevolucao() != null) {
+            throw new RegraNegocioException(
+                "Não é possível cadastrar um empréstimo já devolvido."
+            );
+        }
+
+        emprestimoRepository.salvarComEstoque(emprestimo);
     }
 
     // Listar todos os empréstimos
@@ -108,6 +115,17 @@ public class EmprestimoService {
         emprestimoRepository.excluir(id);
     }
 
+    // Registrar devolução
+    public void devolver(int idEmprestimo) {
+
+       buscarPorId(idEmprestimo);
+
+       emprestimoRepository.devolverComEstoque(
+               idEmprestimo,
+               LocalDate.now()
+       );
+    }
+    
     // Validar dados do empréstimo
     private void validarEmprestimo(Emprestimo emprestimo) {
 

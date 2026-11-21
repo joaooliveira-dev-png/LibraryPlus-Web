@@ -247,6 +247,141 @@ public class EmprestimoDAO implements EmprestimoRepository {
             throw new PersistenciaException("Erro ao excluir empréstimo.", e);
         }
     }
+    
+    @Override
+    public void salvarComEstoque(Emprestimo emprestimo) {
+
+        String atualizarEstoque =
+                "UPDATE livro SET quantidade = quantidade - 1 "
+                + "WHERE id = ? AND quantidade > 0";
+
+        String inserirEmprestimo =
+                "INSERT INTO emprestimo "
+                + "(data_emprestimo, data_devolucao, status, "
+                + "id_usuario, id_livro, id_funcionario) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (Connection conexao = DatabaseConfig.getConnection()) {
+            conexao.setAutoCommit(false);
+
+            try (PreparedStatement estoque =
+                         conexao.prepareStatement(atualizarEstoque);
+                 PreparedStatement inserir =
+                         conexao.prepareStatement(inserirEmprestimo)) {
+
+                estoque.setInt(1, emprestimo.getIdLivro());
+
+                if (estoque.executeUpdate() != 1) {
+                    throw new SQLException(
+                            "Livro inexistente ou sem exemplares disponíveis."
+                    );
+                }
+
+                inserir.setDate(
+                        1, Date.valueOf(emprestimo.getDataEmprestimo())
+                );
+
+                if (emprestimo.getDataDevolucao() != null) {
+                    inserir.setDate(
+                            2, Date.valueOf(emprestimo.getDataDevolucao())
+                    );
+                } else {
+                    inserir.setNull(2, Types.DATE);
+                }
+
+                inserir.setString(3, emprestimo.getStatus());
+                inserir.setInt(4, emprestimo.getIdUsuario());
+                inserir.setInt(5, emprestimo.getIdLivro());
+                inserir.setInt(6, emprestimo.getIdFuncionario());
+
+                inserir.executeUpdate();
+                conexao.commit();
+
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "Erro ao registrar empréstimo e atualizar estoque.", e
+            );
+        }
+    }
+
+    @Override
+    public void devolverComEstoque(int idEmprestimo, LocalDate dataDevolucao) {
+
+        String buscarLivro =
+                "SELECT id_livro FROM emprestimo "
+                + "WHERE id = ? AND data_devolucao IS NULL FOR UPDATE";
+
+        String atualizarEstoque =
+                "UPDATE livro SET quantidade = quantidade + 1 WHERE id = ?";
+
+        String atualizarEmprestimo =
+                "UPDATE emprestimo SET data_devolucao = ?, status = ? "
+                + "WHERE id = ? AND data_devolucao IS NULL";
+
+        try (Connection conexao = DatabaseConfig.getConnection()) {
+            conexao.setAutoCommit(false);
+
+            try {
+                int idLivro;
+
+                try (PreparedStatement buscar =
+                             conexao.prepareStatement(buscarLivro)) {
+
+                    buscar.setInt(1, idEmprestimo);
+
+                    try (ResultSet rs = buscar.executeQuery()) {
+                        if (!rs.next()) {
+                            throw new SQLException(
+                                    "Empréstimo não encontrado ou já devolvido."
+                            );
+                        }
+
+                        idLivro = rs.getInt("id_livro");
+                    }
+                }
+
+                try (PreparedStatement estoque =
+                             conexao.prepareStatement(atualizarEstoque)) {
+
+                    estoque.setInt(1, idLivro);
+
+                    if (estoque.executeUpdate() != 1) {
+                        throw new SQLException("Livro do empréstimo não encontrado.");
+                    }
+                }
+
+                try (PreparedStatement atualizar =
+                             conexao.prepareStatement(atualizarEmprestimo)) {
+
+                    atualizar.setDate(1, Date.valueOf(dataDevolucao));
+                    atualizar.setString(2, "Devolvido");
+                    atualizar.setInt(3, idEmprestimo);
+
+                    if (atualizar.executeUpdate() != 1) {
+                        throw new SQLException(
+                                "Não foi possível registrar a devolução."
+                        );
+                    }
+                }
+
+                conexao.commit();
+
+            } catch (SQLException e) {
+                conexao.rollback();
+                throw e;
+            }
+
+        } catch (SQLException e) {
+            throw new PersistenciaException(
+                    "Erro ao registrar devolução e atualizar estoque.", e
+            );
+        }
+    }
 }
 
 
